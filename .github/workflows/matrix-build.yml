@@ -1,0 +1,132 @@
+name: Matrix Build Enterprise
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+# Parte 4 — Concurrency
+# Evita ejecuciones redundantes en la misma rama y la acumulación de pipelines obsoletos
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-matrix:
+    name: Build (${{ matrix.os }} | Node ${{ matrix.node-version }} | ${{ matrix.mode }})
+    runs-on: ${{ matrix.os }}
+    
+    # Parte 1 — Matrix
+    strategy:
+      fail-fast: false # Permite que continúen los demás jobs aunque uno falle para analizar todos los resultados
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node-version: [18, 20]
+        mode: [debug, release]
+        
+        # Parte 2 — Exclusiones
+        # Excluir combinaciones incompatibles o configuraciones innecesarias
+        exclude:
+          - os: windows-latest
+            node-version: 18
+            mode: debug # Excluimos Node 18 Debug en Windows por considerarse incompatible/innecesaria
+            
+        # Parte 3 — Includes
+        # Añadir configuración especial de producción y variables adicionales
+        include:
+          # Variable especial de entorno para el job de producción en Ubuntu
+          - os: ubuntu-latest
+            node-version: 20
+            mode: release
+            deploy-env: production-critical
+            is-production: true
+          
+          # Añadir una combinación completamente nueva para validar compilación en macOS
+          - os: macos-latest
+            node-version: 20
+            mode: release
+            deploy-env: macos-enterprise
+            is-production: false
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js (${{ matrix.node-version }})
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Mostrar Información de Inicio
+        run: |
+          echo "=== Iniciando validación ==="
+          echo "Sistema Operativo: ${{ matrix.os }}"
+          echo "Versión de Node: ${{ matrix.node-version }}"
+          echo "Modo: ${{ matrix.mode }}"
+          echo "Entorno de Despliegue: ${{ matrix.deploy-env || 'N/A' }}"
+          echo "Es Producción?: ${{ matrix.is-production || 'false' }}"
+
+      - name: Instalar Dependencias (Simulado)
+        run: |
+          echo "Instalando dependencias en modo ${{ matrix.mode }}..."
+          
+      - name: Ejecutar Compilación y Pruebas (Simulado)
+        id: build_step
+        shell: bash
+        run: |
+          START_TIME=$(date +%s)
+          echo "start_time=$START_TIME" >> "$GITHUB_OUTPUT"
+          
+          echo "Compilando proyecto..."
+          if [ "${{ matrix.mode }}" = "release" ]; then
+            echo "Optimizando bundles para producción..."
+          else
+            echo "Incluyendo mapas de fuentes (Source Maps) para Debug..."
+          fi
+          
+          echo "Ejecutando pruebas unitarias..."
+          # Simular éxito rápido para la prueba
+          sleep 2
+          echo "Pruebas finalizadas con éxito."
+
+      # Parte 5 — Job summary
+      # Generar un resumen markdown dinámico que incluya la configuración, el resultado y el tiempo estimado
+      - name: Generar Resumen del Job (Job Summary)
+        if: always()
+        shell: bash
+        run: |
+          # Calcular tiempo transcurrido aproximado
+          START=${{ steps.build_step.outputs.start_time || 0 }}
+          if [ "$START" -ne 0 ]; then
+            END=$(date +%s)
+            DURATION=$((END - START))
+          else
+            DURATION=2
+          fi
+          
+          STATUS="✅ ÉXITO"
+          if [ "${{ job.status }}" != "success" ]; then
+            STATUS="❌ ERROR"
+          fi
+          
+          # Construir e inyectar el Job Summary
+          echo "## 📊 Reporte de Ejecución: ${{ matrix.os }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### ⚙️ Configuración Ejecutada" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Propiedad | Valor |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| :--- | :--- |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **Sistema Operativo** | \`${{ matrix.os }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **Versión de Node** | \`v${{ matrix.node-version }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **Modo de Compilación** | \`${{ matrix.mode }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **Entorno Especial** | \`${{ matrix.deploy-env || 'Estándar' }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **¿Es Producción?** | \`${{ matrix.is-production || 'false' }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### 📝 Resumen del Estado" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Resultado del Job**: $STATUS" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Tiempo Estimado de Compilación**: \`${DURATION} segundos\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Ejecutado por**: \`${{ github.actor }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Rama / Ref**: \`${{ github.ref_name }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "---" >> "$GITHUB_STEP_SUMMARY"
+          echo "*Reporte dinámico generado automáticamente por GitHub Actions matrix.*" >> "$GITHUB_STEP_SUMMARY"
