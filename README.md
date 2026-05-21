@@ -268,40 +268,7 @@ Hago el desglose matemático preciso de cuántos jobs ejecuta mi pipeline:
 
 ---
 
-### 3. Capturas del summary generado
 
-> [!TIP]
-> A continuación, tengo las guías exactas con las rutas de clic que debo seguir en la interfaz de GitHub para tomar las capturas necesarias y colocarlas en mi reporte.
-
-#### 📸 Captura 1: Visualización del Pipeline y sus 8 Jobs en paralelo
-* **Dónde ir**: 
-  1. Voy a la página principal de mi repositorio en GitHub: `https://github.com/JuanPabloSp/Prac03Actions`.
-  2. Hago clic en la pestaña superior **Actions**.
-  3. Hago clic en la última ejecución de mi flujo de trabajo llamada **Matrix Build Enterprise**.
-  4. En la parte izquierda o central veré el gráfico de árbol con los **8 jobs individuales** corriendo en paralelo.
-* **Qué capturar**: Capturo toda la pantalla que muestre los 8 nombres de jobs de la matriz expandida:
-  * `Build (ubuntu-latest | Node 18 | debug)`
-  * `Build (ubuntu-latest | Node 18 | release)`
-  * `Build (ubuntu-latest | Node 20 | debug)`
-  * `Build (ubuntu-latest | Node 20 | release)`
-  * `Build (windows-latest | Node 18 | release)`
-  * `Build (windows-latest | Node 20 | debug)`
-  * `Build (windows-latest | Node 20 | release)`
-  * `Build (macos-latest | Node 20 | release)`
-* **Pega tu captura aquí**:
-  * *[Inserto aquí mi captura del árbol de ejecución]*
-
-#### 📸 Captura 2: Resumen del Trabajo (Job Summary) dinámico en Markdown
-* **Dónde ir**:
-  1. Permanezco en la página de resumen de la ejecución de mi flujo de trabajo en la pestaña **Actions**.
-  2. Hago clic sobre cualquiera de los jobs terminados en la lista lateral izquierda (por ejemplo, el job de producción `Build (ubuntu-latest | Node 20 | release)`).
-  3. Una vez dentro de la vista de logs del job, hago clic en el botón superior izquierdo que dice **Summary** (Resumen de ejecución con icono de gráfico de barras).
-  4. En la parte inferior de la pantalla veré el reporte renderizado en un formato Markdown premium con la tabla de configuración y el estado.
-* **Qué capturar**: Capturo el reporte completo renderizado con la tabla de **"Reporte de Ejecución"** y el **"Resumen del Estado"**.
-* **Pega tu captura aquí**:
-  * *[Inserto aquí mi captura del Job Summary renderizado]*
-
----
 
 ## Dificultades esperadas y cómo las resolví
 1. **Variables matrix**: Referencié correctamente cada variable usando la sintaxis `${{ matrix.variable }}` en las cadenas de texto y en las condicionales del paso del summary.
